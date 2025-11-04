@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로젝트 버뮤다 - Project Bermuda</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 메인 메뉴 화면 (홈) -->
+    <div id="menuScreen" class="screen">
+        <div class="menu-container">
+            <h1 class="game-title">프로젝트 버뮤다</h1>
+            <p class="game-subtitle">Project Bermuda</p>
+            <div class="menu-section">
+                <button id="startGameBtn" class="start-game-btn">게임 시작</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 게임 설정 화면 (단계별 설정) -->
+    <div id="setupScreen" class="screen hidden">
+        <!-- 네비게이션 바 -->
+        <div class="setup-navigation">
+            <div class="nav-step" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-label">전장 선택</div>
+                <div class="step-indicator"></div>
+            </div>
+            <div class="nav-connector"></div>
+            <div class="nav-step" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-label">함선 선택</div>
+                <div class="step-indicator"></div>
+            </div>
+            <div class="nav-connector"></div>
+            <div class="nav-step" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-label">함선 배치</div>
+                <div class="step-indicator"></div>
+            </div>
+            <div class="nav-connector"></div>
+            <div class="nav-step" data-step="4">
+                <div class="step-number">4</div>
+                <div class="step-label">준비 완료</div>
+                <div class="step-indicator"></div>
+            </div>
+        </div>
+
+        <!-- 단계별 컨텐츠 -->
+        <div class="setup-content">
+            <!-- 단계 1: 전장 선택 -->
+            <div id="step1" class="setup-step active">
+                <div class="step-container">
+                    <h2>전장 선택</h2>
+                    <p class="step-description">전투를 진행할 해역의 크기를 선택하세요.</p>
+                    <div class="map-size-selector">
+                        <div class="map-size-card" data-size="5">
+                            <div class="map-size-header">5x5 구역</div>
+                            <div class="map-size-details">
+                                <p>함선: 2척</p>
+                                <p>전력치 한도: 6</p>
+                            </div>
+                        </div>
+                        <div class="map-size-card" data-size="6">
+                            <div class="map-size-header">6x6 구역</div>
+                            <div class="map-size-details">
+                                <p>함선: 3척</p>
+                                <p>전력치 한도: 9</p>
+                            </div>
+                        </div>
+                        <div class="map-size-card" data-size="7">
+                            <div class="map-size-header">7x7 구역</div>
+                            <div class="map-size-details">
+                                <p>함선: 3척</p>
+                                <p>전력치 한도: 10</p>
+                            </div>
+                        </div>
+                        <div class="map-size-card" data-size="8">
+                            <div class="map-size-header">8x8 구역</div>
+                            <div class="map-size-details">
+                                <p>함선: 4척</p>
+                                <p>전력치 한도: 12</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="selected-map-info" id="selectedMapInfo"></div>
+                </div>
+            </div>
+
+            <!-- 단계 2: 함선 선택 -->
+            <div id="step2" class="setup-step">
+                <div class="step-container">
+                    <h2>함선 선택</h2>
+                    <p class="step-description">전력치 한도 내에서 함선을 선택하세요.</p>
+                    
+                    <!-- 선택된 함선 상단 표시 -->
+                    <div id="selectedShipsTopBar" class="selected-ships-top-bar">
+                        <h3>선택된 함선</h3>
+                        <div id="selectedShipsTopContainer" class="selected-ships-top-container">
+                            <p class="empty-message">함선을 선택해주세요</p>
+                        </div>
+                        <div class="power-info-top">
+                            <div class="power-bar-container">
+                                <div class="power-bar">
+                                    <div id="powerBarFillTop" class="power-bar-fill"></div>
+                                </div>
+                                <div class="power-text">
+                                    <span id="currentPowerTop">0</span> / <span id="maxPowerTop">0</span>
+                                </div>
+                            </div>
+                            <p class="ship-count">선택된 함선: <span id="selectedShipsCountTop">0</span> / <span id="maxShipsTop">0</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="selection-layout">
+                        <div class="ship-selection-panel">
+                            <div class="panel-header">
+                                <h3>사용 가능한 함선</h3>
+                                <div class="panel-actions">
+                                    <button id="toggleDetailsBtn" class="toggle-details-btn" title="설명 보기/숨기기">👁️ 설명 보기</button>
+                                    <button id="randomShipBtn" class="random-combination-btn" title="랜덤 함선 조합">🎲 랜덤 조합</button>
+                                </div>
+                            </div>
+                            <div class="filter-section">
+                                <div class="filter-group">
+                                    <label class="filter-label">유형</label>
+                                    <div class="type-filter-tabs">
+                                        <button class="type-filter-btn active" data-type="all">전체</button>
+                                        <button class="type-filter-btn" data-type="공격형">공격형</button>
+                                        <button class="type-filter-btn" data-type="방어형">방어형</button>
+                                        <button class="type-filter-btn" data-type="기동형">기동형</button>
+                                        <button class="type-filter-btn" data-type="특수형">특수형</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="availableShipsList" class="ship-list"></div>
+                            <div class="power-info">
+                                <div class="power-bar-container">
+                                    <div class="power-bar">
+                                        <div id="powerBarFill" class="power-bar-fill"></div>
+                                    </div>
+                                    <div class="power-text">
+                                        <span id="currentPower">0</span> / <span id="maxPower">0</span>
+                                    </div>
+                                </div>
+                                <p class="ship-count">선택된 함선: <span id="selectedShipsCount">0</span> / <span id="maxShips">0</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 단계 3: 함선 배치 -->
+            <div id="step3" class="setup-step">
+                <div class="step-container">
+                    <h2>함선 배치</h2>
+                    <p class="step-description">선택한 함선을 전장에 배치하세요.</p>
+                    <div class="placement-layout">
+                        <div class="placement-ships-panel">
+                            <h3>배치할 함선</h3>
+                            <div id="placementShipsList" class="placement-ships-list"></div>
+                            <div class="placement-controls">
+                                <button id="rotateShipBtn" class="control-btn" disabled>회전</button>
+                                <button id="clearAllBtn" class="control-btn">전체 초기화</button>
+                            </div>
+                        </div>
+                        <div class="placement-map-panel">
+                            <h3>전장 맵</h3>
+                            <div id="placementMap" class="battle-map"></div>
+                            <div class="placement-info">
+                                <p>배치된 함선: <span id="placedShipsCount">0</span> / <span id="maxShipsCount">0</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 단계 4: 준비 완료 -->
+            <div id="step4" class="setup-step">
+                <div class="step-container">
+                    <h2>준비 완료</h2>
+                    <p class="step-description">전투 준비가 완료되었습니다. 게임을 시작하세요.</p>
+                    <div class="ready-summary">
+                        <div class="summary-item">
+                            <h3>전장 크기</h3>
+                            <p id="summaryMapSize">-</p>
+                        </div>
+                        <div class="summary-item">
+                            <h3>선택된 함선</h3>
+                            <div id="summaryShips"></div>
+                        </div>
+                        <div class="summary-item">
+                            <h3>전력치</h3>
+                            <p id="summaryPower">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 네비게이션 버튼 -->
+        <div class="setup-navigation-buttons">
+            <button id="prevBtn" class="nav-btn" disabled>이전</button>
+            <button id="nextBtn" class="nav-btn">다음</button>
+            <button id="startBattleBtn" class="nav-btn primary hidden">게임 시작</button>
+            <button id="cancelBtn" class="nav-btn secondary">취소</button>
+        </div>
+    </div>
+
+    <!-- 게임 화면 -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="game-container">
+            <div class="game-header">
+                <h2>프로젝트 버뮤다</h2>
+                <div class="turn-info">
+                    <div class="current-turn">현재 턴: <span id="currentTurnPlayer">플레이어 1</span></div>
+                    <div class="game-log-toggle">
+                        <button id="toggleLogBtn">게임 로그</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="game-main">
+                <div class="opponent-map-section">
+                    <div class="player-board">
+                        <h3>플레이어 2 (적)</h3>
+                        <div id="player2Map" class="battle-map"></div>
+                    </div>
+                </div>
+                
+                <div class="my-section">
+                    <div class="my-map-section">
+                        <div class="player-board">
+                            <h3>플레이어 1</h3>
+                            <div id="player1Map" class="battle-map"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-panel">
+                        <div class="action-controls">
+                            <h3>행동 선택</h3>
+                            <div id="shipSelection" class="ship-selection"></div>
+                            <div id="actionButtons" class="action-buttons">
+                                <button id="moveBtn" class="action-btn" disabled>기동</button>
+                                <button id="attackBtn" class="action-btn" disabled>공격</button>
+                                <button id="abilityBtn" class="action-btn" disabled>특수 능력</button>
+                                <button id="passBtn" class="action-btn">패스</button>
+                            </div>
+                            <div id="actionDetails" class="action-details"></div>
+                        </div>
+                        
+                        <div id="gameLog" class="game-log hidden">
+                            <h3>게임 로그</h3>
+                            <div id="logContent" class="log-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 게임 오버 화면 -->
+    <div id="gameOverScreen" class="screen hidden">
+        <div class="game-over-container">
+            <h2 id="gameOverTitle">게임 종료</h2>
+            <p id="gameOverMessage"></p>
+            <button id="restartBtn">새 게임</button>
+        </div>
+    </div>
+
+    <script src="ships.js"></script>
+    <script src="map.js"></script>
+    <script src="game.js"></script>
+    <script src="ui.js"></script>
+</body>
+</html>
